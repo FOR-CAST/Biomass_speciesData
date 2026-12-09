@@ -1,6 +1,6 @@
 ---
 title: "LandR _Biomass_speciesData_ Manual"
-date: "Last updated: 2026-11-25"
+date: "Last updated: 2026-12-09"
 output:
   bookdown::html_document2:
     toc: true
@@ -22,29 +22,15 @@ always_allow_html: true
 
 <!-- the following are text references used in captions for LaTeX compatibility -->
 
-(ref:Biomass-speciesData) *Biomass_speciesData*
-
 (ref:percent) %
 
-(ref:Abie-bal) *Abies balsamea*
-
-(ref:Abie-las) *A. lasiocarpa*
-
-(ref:Pinu-con) *Pinus contorta*
-
-(ref:Pice-sp) *Picea spp.*
-
-
-
-
-
-[![module-version-Badge](figures/moduleVersionBadge.png)](https://github.com/FOR-CAST/Biomass_speciesData/commit/fd4628f94c7c312f4b5c2af2515d26ca1ecb1764)
+[![module-version-Badge](figures/moduleVersionBadge.png)](https://github.com/FOR-CAST/Biomass_speciesData/commit/a5e32e6b2ac7f51c6d0793c019233a5956607858)
 
 [![Issues-badge](figures/issuesBadge.png)](https://github.com/PredictiveEcology/Biomass_speciesData/issues)
 
 #### Authors:
 
-Ceres Barros <ceres.barros@ubc.ca> [aut, cre], Eliot J B McIntire <eliot.mcintire@nrcan-rncan.gc.ca> [aut], Alex M. Chubaty <achubaty@for-cast.ca> [aut]
+Ceres Barros <ceres.barros@ubc.ca> \[aut, cre\], Eliot J B McIntire <eliot.mcintire@nrcan-rncan.gc.ca> \[aut\], Alex M. Chubaty <achubaty@for-cast.ca> \[aut\]
 <!-- ideally separate authors with new lines, '\n' not working -->
 
 **This documentation is work in progress. Potential discrepancies and omissions
@@ -55,15 +41,15 @@ link above.**
 
 ### Quick links
 
--   [General functioning](#bsppdata-general-functioning)
+- [General functioning](#bsppdata-general-functioning)
 
--   [List of input objects](#bsppdata-inputs-list)
+- [List of input objects](#bsppdata-inputs-list)
 
--   [List of parameters](#bsppdata-params-list)
+- [List of parameters](#bsppdata-params-list)
 
--   [List of outputs](#bsppdata-outputs-list)
+- [List of outputs](#bsppdata-outputs-list)
 
--   [Simulation flow and module events](#bsppdata-sim-flow)
+- [Simulation flow and module events](#bsppdata-sim-flow)
 
 ### Module summary
 
@@ -72,7 +58,7 @@ pre-processes species percent ((ref:percent) cover) data layers used by other
 LandR data modules (e.g., *Biomass_borealDataPrep*) and by the LandR forest
 simulation module *Biomass_core*.
 
-### Links to other modules {#bsppdata-links-modules}
+### Links to other modules
 
 *Biomass_speciesData* is intended to be used with any LandR modules that require
 species (ref:percent) cover raster layers (see examples below). See
@@ -80,19 +66,19 @@ species (ref:percent) cover raster layers (see examples below). See
 available modules in the LandR ecosystem and select *Biomass_speciesData* from
 the drop-down menu to see potential linkages.
 
--   [*Biomass_borealDataPrep*](https://github.com/PredictiveEcology/Biomass_borealDataPrep):
-prepares all parameters and inputs (including initial landscape conditions)
-that *Biomass_core* needs to run a realistic simulation. Default
-values/inputs produced are relevant for boreal forests of Western Canada.
-Used downstream from *Biomass_speciesData*;
+- [*Biomass_borealDataPrep*](https://github.com/PredictiveEcology/Biomass_borealDataPrep):
+  prepares all parameters and inputs (including initial landscape conditions)
+  that *Biomass_core* needs to run a realistic simulation. Default
+  values/inputs produced are relevant for boreal forests of Western Canada.
+  Used downstream from *Biomass_speciesData*;
 
--   [*Biomass_core*](https://github.com/PredictiveEcology/Biomass_core): core
-forest dynamics simulation module. Used downstream from
-*Biomass_speciesData*.
+- [*Biomass_core*](https://github.com/PredictiveEcology/Biomass_core): core
+  forest dynamics simulation module. Used downstream from
+  *Biomass_speciesData*.
 
 ## Module manual
 
-### General functioning {#bsppdata-general-functioning}
+### General functioning
 
 *Biomass_speciesData* accesses and processes species (ref:percent) cover data
 for the parametrisation and initialisation of LandR *Biomass_core*. This module
@@ -104,13 +90,13 @@ used. It's primary output is a `RasterStack` of species (ref:percent) cover,
 with each layer corresponding to a species.
 
 Currently, the module can access the following datasets:
-- Canadian National Forest Inventory (NFI) forest attributes kNN dataset [`KNN`; @BeaudoinEtAl2014, @BeaudoinEtAl2017];
-- Common Attribute Schema for Forest Resource Inventories [`CASFRI` (v4); @Cosco2011],
-- Spatialized Canadian National Forest Inventory [`SCANFI`; @Guindon2023; @Guindon2024];
-- National Terrestrial Ecosystem Monitoring System for Canada Annual Tree Species [`NTEMS`; @Hermosilla2024];
+- Canadian National Forest Inventory (NFI) forest attributes kNN dataset \[`KNN`; Beaudoin *et al.* ([2014](#ref-BeaudoinEtAl2014)), Beaudoin *et al.* ([2017](#ref-BeaudoinEtAl2017))\];
+- Common Attribute Schema for Forest Resource Inventories \[`CASFRI` (v4); Cosco ([2011](#ref-Cosco2011))\],
+- Spatialized Canadian National Forest Inventory \[`SCANFI`; Guindon *et al.* ([2023](#ref-Guindon2023)); Guindon *et al.* ([2024](#ref-Guindon2024))\];
+- National Terrestrial Ecosystem Monitoring System for Canada Annual Tree Species \[`NTEMS`; Hermosilla *et al.* ([2024](#ref-Hermosilla2024))\];
 - Manitoba Forest Resource Inventory (`MBFRI`);
 - Ontario Forest Resource Inventory (`ONFRI`);
-- historical dataset specific to Western Canada compiled by Paul Pickell and Nicholas Coops [@Pickell2016] as part of the LandWeb project;
+- historical dataset specific to Western Canada compiled by Paul Pickell and Nicholas Coops ([Pickell & Coops 2016](#ref-Pickell2016)) as part of the LandWeb project;
 - "current conditions" dataset specific to Western Canada compiled from forest resource inventories as part of the LandWeb project (`ForestInventory`);
 
 However, **only the NFI kNN data are freely available** and access to the other datasets
@@ -135,38 +121,38 @@ species is present, but with reported high (ref:percent) cover. In this case,
 the user may choose to exclude these species *a posteriori*. The summary plot
 automatically shown by *Biomass_speciesData* can help diagnose whether certain
 species are present in very few pixels (see Fig.
-\@ref(fig:fig-Biomass-speciesDataOutPlots)).
+<a href="#fig:fig-Biomass-speciesDataOutPlots">2</a>).
 
-### List of input objects {#bsppdata-inputs-list}
+### List of input objects
 
 Below is the full list of input objects that *Biomass_speciesData* requires
-(Table \@ref(tab:moduleInputs2-Biomass-speciesData)). Of these, the only input
+(Table <a href="#tab:moduleInputs2-Biomass-speciesData">2</a>). Of these, the only input
 that **must** be provided (i.e., *Biomass_speciesData* does not have a default
 for) is `studyAreaLarge`.
 
-Of the inputs in Table \@ref(tab:moduleInputs2-Biomass-speciesData), the
+Of the inputs in Table <a href="#tab:moduleInputs2-Biomass-speciesData">2</a>, the
 following are particularly important and deserve special attention:
 
--   `studyAreaLarge` -- the polygon defining the area for which species cover
-data are desired. It can be larger (but never smaller) that the study area
-used in the simulation of forest dynamics (i.e., `studyArea` object in
-*Biomass_core*), in which case it should fully cover it.
+- `studyAreaLarge` -- the polygon defining the area for which species cover
+  data are desired. It can be larger (but never smaller) that the study area
+  used in the simulation of forest dynamics (i.e., `studyArea` object in
+  *Biomass_core*), in which case it should fully cover it.
 
--   `sppEquiv` -- a table of correspondences between different species naming
-conventions. This table is used across several LandR modules, including
-*Biomass_core*. It is particularly important here because it will determine
-whether and which species (and their cover layers) are merged. For instance,
-if the user wishes to simulate a generic *Picea spp.* that includes, *Picea
-glauca*, *Picea mariana* and *Picea engelmannii*, they will need to provide
-these three species names in the data column (e.g., `KNN` if obtaining
-forest attribute kNN data layers from the National Forest Inventory), but
-the same name (e.g., "Pice_Spp") in the column chosen for the naming
-convention used throughout the simulation (defined by the `sppEquivCol`
-parameter). See Table \@ref(tab:mergingSpp-Biomass-speciesData) for an
-example.
+- `sppEquiv` -- a table of correspondences between different species naming
+  conventions. This table is used across several LandR modules, including
+  *Biomass_core*. It is particularly important here because it will determine
+  whether and which species (and their cover layers) are merged. For instance,
+  if the user wishes to simulate a generic *Picea spp.* that includes, *Picea
+  glauca*, *Picea mariana* and *Picea engelmannii*, they will need to provide
+  these three species names in the data column (e.g., `KNN` if obtaining
+  forest attribute kNN data layers from the National Forest Inventory), but
+  the same name (e.g., "Pice_Spp") in the column chosen for the naming
+  convention used throughout the simulation (defined by the `sppEquivCol`
+  parameter). See Table <a href="#tab:mergingSpp-Biomass-speciesData">1</a> for an
+  example.
 
 <table class="table" style="margin-left: auto; margin-right: auto;">
-<caption>(\#tab:mergingSpp-Biomass-speciesData)Example of species merging for simulation. Here the user wants to model (ref:Abie-bal), (ref:Abie-las) and (ref:Pinu-con) as separate species, but all (ref:Pice-sp) as a genus-level group. For this, all six species are separately identified in the 'KNN' column, so that their (ref:percent) cover layers can be obtained, but in the 'Boreal' column (which defines the naming convention used in the simulation in this example) all (ref:Pice-sp) have the same name. (ref:Biomass-speciesData) will merge their (ref:percent) cover data into a single layer by summing their cover per pixel.</caption>
+<caption><span id="tab:mergingSpp-Biomass-speciesData"></span>Table 1: Example of species merging for simulation. Here the user wants to model <em>Abies balsamea</em>, <em>A. lasiocarpa</em> and <em>Pinus contorta</em> as separate species, but all <em>Picea spp.</em> as a genus-level group. For this, all six species are separately identified in the 'KNN' column, so that their (ref:percent) cover layers can be obtained, but in the 'Boreal' column (which defines the naming convention used in the simulation in this example) all <em>Picea spp.</em> have the same name. <em>Biomass_speciesData</em> will merge their (ref:percent) cover data into a single layer by summing their cover per pixel.</caption>
  <thead>
   <tr>
    <th style="text-align:left;"> Species </th>
@@ -221,11 +207,8 @@ example.
 </tbody>
 </table>
 
-\newpage
-\blandscape
-
 <table class="table" style="margin-left: auto; margin-right: auto;">
-<caption>(\#tab:moduleInputs2-Biomass-speciesData)List of (ref:Biomass-speciesData) input objects and their description.</caption>
+<caption><span id="tab:moduleInputs2-Biomass-speciesData"></span>Table 2: List of <em>Biomass_speciesData</em> input objects and their description.</caption>
  <thead>
   <tr>
    <th style="text-align:left;"> objectName </th>
@@ -286,40 +269,35 @@ example.
 </tbody>
 </table>
 
-\elandscape
+### List of parameters
 
-### List of parameters {#bsppdata-params-list}
-
-Table \@ref(tab:moduleParams2-Biomass-speciesData) lists all parameters used in
+Table <a href="#tab:moduleParams2-Biomass-speciesData">3</a> lists all parameters used in
 *Biomass_speciesData* and their detailed information. All these parameters have
 default values specified in the module's metadata.
 
 Of these parameters, the following are particularly important:
 
--   `coverThresh` -- integer. Defines a minimum (ref:percent) cover value (from
-0-100) that the species must have in at least one pixel to be considered
-present in the study area, otherwise it is excluded from the final stack of
-species layers (`speciesLayers`). Note that this will affect what species
-have data for an eventual simulation and the user will need to adjust
-simulation parameters accordingly (e.g., species in trait tables will need
-to match the species in `speciesLayers`).
+- `coverThresh` -- integer. Defines a minimum (ref:percent) cover value (from
+  0-100) that the species must have in at least one pixel to be considered
+  present in the study area, otherwise it is excluded from the final stack of
+  species layers (`speciesLayers`). Note that this will affect what species
+  have data for an eventual simulation and the user will need to adjust
+  simulation parameters accordingly (e.g., species in trait tables will need
+  to match the species in `speciesLayers`).
 
--   `types` -- character. Which (ref:percent) cover data sources are to be used
-(see [General functioning](#bsppdata-general-functioning)). Several data
-sources can be passed, in which case the module will overlay the lower
-quality layers with higher quality ones following the order of data sources
-in `types`. For instance, if
-`types == c("KNN", "CASFRI", "ForestInventory")`, KNN is assumed to be the
-lowest quality data set and ForestInventory the highest, hence values in KNN
-layers are replaced with overlapping values from CASFRI layers and values
-from KNN and CASFRI layers are replaced with overlapping values of
-ForestInventory layers.
-
-\newpage
-\blandscape
+- `types` -- character. Which (ref:percent) cover data sources are to be used
+  (see [General functioning](#bsppdata-general-functioning)). Several data
+  sources can be passed, in which case the module will overlay the lower
+  quality layers with higher quality ones following the order of data sources
+  in `types`. For instance, if
+  `types == c("KNN", "CASFRI", "ForestInventory")`, KNN is assumed to be the
+  lowest quality data set and ForestInventory the highest, hence values in KNN
+  layers are replaced with overlapping values from CASFRI layers and values
+  from KNN and CASFRI layers are replaced with overlapping values of
+  ForestInventory layers.
 
 <table class="table" style="margin-left: auto; margin-right: auto;">
-<caption>(\#tab:moduleParams2-Biomass-speciesData)List of (ref:Biomass-speciesData) parameters and their description.</caption>
+<caption><span id="tab:moduleParams2-Biomass-speciesData"></span>Table 3: List of <em>Biomass_speciesData</em> parameters and their description.</caption>
  <thead>
   <tr>
    <th style="text-align:left;"> paramName </th>
@@ -461,17 +439,15 @@ ForestInventory layers.
 </tbody>
 </table>
 
-\elandscape
-
-### List of outputs {#bsppdata-outputs-list}
+### List of outputs
 
 The module produces the outputs in Table
-\@ref(tab:moduleOutputs-Biomass-speciesData), and automatically saves the
+<a href="#tab:moduleOutputs-Biomass-speciesData">4</a>, and automatically saves the
 processed species cover layers in the output path defined in
 `getPaths(sim)$outputPath`.
 
 <table class="table" style="margin-left: auto; margin-right: auto;">
-<caption>(\#tab:moduleOutputs-Biomass-speciesData)List of (ref:Biomass-speciesData) output objects and their description.</caption>
+<caption><span id="tab:moduleOutputs-Biomass-speciesData"></span>Table 4: List of <em>Biomass_speciesData</em> output objects and their description.</caption>
  <thead>
   <tr>
    <th style="text-align:left;"> objectName </th>
@@ -488,21 +464,21 @@ processed species cover layers in the output path defined in
 </tbody>
 </table>
 
-### Simulation flow and module events {#bsppdata-sim-flow}
+### Simulation flow and module events
 
 *Biomass_speciesData* initialises itself and prepares all inputs provided that
 it has internet access to download the raw data layers, or that these layers
 have been previously downloaded and stored in the folder specified by
-`options("reproducible.destinationPath")`[^biomass_speciesdata-1].
+`options("reproducible.destinationPath")`[^1].
 
 The module defaults to processing cover data fo all species listed in the
 `Boreal` column of the default `sppEquiv` input `data.table` object, for which
 there are available (ref:percent) cover layers in the kNN dataset (Table
-\@ref(tab:defaultSppBiomass-speciesData); see `?LandR::sppEquivalencies_CA` for
+<a href="#tab:defaultSppBiomass-speciesData">5</a>; see `?LandR::sppEquivalencies_CA` for
 more information):
 
 <table class="table" style="margin-left: auto; margin-right: auto;">
-<caption>(\#tab:defaultSppBiomass-speciesData)List of species cover data downloaded by default by (ref:Biomass-speciesData).</caption>
+<caption><span id="tab:defaultSppBiomass-speciesData"></span>Table 5: List of species cover data downloaded by default by <em>Biomass_speciesData</em>.</caption>
  <thead>
   <tr>
    <th style="text-align:left;"> Species </th>
@@ -680,41 +656,37 @@ final layers.
 The general flow of *Biomass_speciesData* processes is:
 
 1.  Download (if necessary) and spatial processing of species cover layers from
-the first data source listed in the `types` parameter. Spatial processing
-consists in sub-setting the data to the area defined by `studyAreaLarge` and
-ensuring that the spatial projection and resolution match those of
-`rasterToMatchLarge`. After spatial processing, species layers that have no
-pixels with values $\ge$ `coverThresh` are excluded.
+    the first data source listed in the `types` parameter. Spatial processing
+    consists in sub-setting the data to the area defined by `studyAreaLarge` and
+    ensuring that the spatial projection and resolution match those of
+    `rasterToMatchLarge`. After spatial processing, species layers that have no
+    pixels with values $`\ge`$ `coverThresh` are excluded.
 
 2.  If more than one data source is listed in `types`, the second set of species
-cover layers is downloaded and processed as above.
+    cover layers is downloaded and processed as above.
 
 3.  The second set of layers is assumed to be the highest quality dataset and
-used to replaced overlapping pixel values on the first (including for
-species whose layers may have been initially excluded after applying the
-`coverThresh` filter).
+    used to replaced overlapping pixel values on the first (including for
+    species whose layers may have been initially excluded after applying the
+    `coverThresh` filter).
 
 4.  Steps 2 and 3 are repeated for remaining data sources listed in `types`.
 
 5.  Final layers are saved to disk and plotted (`initPlot` event). A summary of
-number of pixels with forest cover are calculated (`treed`and `numTreed`
-output objects; see [list of outputs](#bsppdata-outputs-list)).
-
-[^biomass_speciesdata-1]: Raw data layers downloaded by the module are saved in
-`dataPath(sim)`, which can be controlled via
-`options(reproducible.destinationPath = ...)`.
-
-
+    number of pixels with forest cover are calculated (`treed`and `numTreed`
+    output objects; see [list of outputs](#bsppdata-outputs-list)).
 
 <div class="figure">
-<img src="figures/Biomass_speciesData_eventFlow.png" alt="(ref:Biomass-speciesData) events, as read from the module code with its default parameters." width="100%" />
-<p class="caption">(\#fig:eventFlow-Biomass-speciesData)(ref:Biomass-speciesData) events, as read from the module code with its default parameters.</p>
+
+<img src="figures/Biomass_speciesData_eventFlow.png" alt="Biomass_speciesData events, as read from the module code with its default parameters." width="100%" />
+<p class="caption"><span id="fig:eventFlow-Biomass-speciesData"></span>Figure 1: <em>Biomass_speciesData</em> events, as read from the module code with its default parameters.</p>
+
 </div>
 
-Table \@ref(tab:eventObjects-Biomass-speciesData) lists, for each object, the code that writes it and the code that only reads it.
+Table <a href="#tab:eventObjects-Biomass-speciesData">6</a> lists, for each object, the code that writes it and the code that only reads it.
 
 <table class="table" style="width: auto !important; ">
-<caption>(\#tab:eventObjects-Biomass-speciesData)Where each object of (ref:Biomass-speciesData) is written and read, in run order.</caption>
+<caption><span id="tab:eventObjects-Biomass-speciesData"></span>Table 6: Where each object of <em>Biomass_speciesData</em> is written and read, in run order.</caption>
  <thead>
   <tr>
    <th style="text-align:left;"> Object </th>
@@ -773,83 +745,54 @@ Table \@ref(tab:eventObjects-Biomass-speciesData) lists, for each object, the co
 </tbody>
 </table>
 
-
-#### .inputObjects {-}
+#### .inputObjects
 
 during simInit: defaults for inputs not supplied
 
-![](figures/Biomass_speciesData_io_.inputObjects.png){width=100%}
+<img src="figures/Biomass_speciesData_io_.inputObjects.png" style="width:100.0%" />
 
-
-
-#### init {-}
+#### init
 
 the init event
 
-![](figures/Biomass_speciesData_io_init.png){width=100%}
+<img src="figures/Biomass_speciesData_io_init.png" style="width:100.0%" />
 
-
-
-#### initPlot {-}
+#### initPlot
 
 once, at start
 
-![](figures/Biomass_speciesData_io_initPlot.png){width=100%}
+<img src="figures/Biomass_speciesData_io_initPlot.png" style="width:100.0%" />
 
-## Usage example {#bsppdata-example}
+## Usage example
 
 This module can be run stand-alone, but it only compiles species (ref:percent)
 cover data into layers used by other modules.
 
-### Load `SpaDES` and other packages.
+### Load packages
 
-### Set up R libraries {#bsppdata-example-libs}
-
+This example installs no packages: the module's packages must already be installed,
+e.g. by `renv::restore()` in the project that uses this module.
+`spades.useRequire = FALSE` stops `simInit()` from installing any that are missing.
 
 ``` r
-options(repos = c(CRAN = "https://cloud.r-project.org"))
-tempDir <- tempdir()
+library(reproducible)
+library(SpaDES.core)
+library(SpaDES.tools)
+library(LandR)
 
-pkgPath <- file.path(tempDir, "packages", version$platform,
-                     paste0(version$major, ".", strsplit(version$minor, "[.]")[[1]][1]))
-dir.create(pkgPath, recursive = TRUE)
-.libPaths(pkgPath, include.site = FALSE)
-
-if (!require(Require, lib.loc = pkgPath)) {
-  remotes::install_github(
-    paste0("PredictiveEcology/",
-           "Require@5c44205bf407f613f53546be652a438ef1248147"),
-    upgrade = FALSE, force = TRUE)
-  library(Require, lib.loc = pkgPath)
-}
-
-setLinuxBinaryRepo()
+options(spades.useRequire = FALSE)
 ```
 
-### Get the module and module dependencies {#bsppdata-example-pkg-mods}
+### Set paths
 
+`modulePath` is the directory that contains this module's folder.
 
 ``` r
-Require(paste0("PredictiveEcology/",
-               "SpaDES.project@6d7de6ee12fc967c7c60de44f1aa3b04e6eeb5db"), 
-        require = FALSE, upgrade = FALSE, standAlone = TRUE)
-
-paths <- list(inputPath = normPath(file.path(tempDir, "inputs")), 
-              cachePath = normPath(file.path(tempDir, "cache")), 
-              modulePath = normPath(file.path(tempDir, "modules")), 
+tempDir <- tempdir()
+paths <- list(inputPath = normPath(file.path(tempDir, "inputs")),
+              cachePath = normPath(file.path(tempDir, "cache")),
+              modulePath = normPath("modules"),
               outputPath = normPath(file.path(tempDir, "outputs")))
-
-SpaDES.project::getModule(modulePath = paths$modulePath,
-                          c("PredictiveEcology/Biomass_speciesData@master"),
-                          overwrite = TRUE)
-
-## make sure all necessary packages are installed:
-outs <- SpaDES.project::packagesInModules(modulePath = paths$modulePath)
-Require(c(unname(unlist(outs)), "SpaDES"),
-        require = FALSE, standAlone = TRUE)
-
-## load necessary packages
-Require(c("SpaDES", "LandR", "reproducible"), upgrade = FALSE, install = FALSE)
 ```
 
 ### Setup simulation
@@ -863,13 +806,12 @@ major output of interest) are saved automatically, so there is no need to tell
 We pass the global parameter `.plotInitialTime = 1` in the `simInitAndSpades`
 function to activate plotting.
 
-
 ``` r
 # User may want to set some options -- see ?reproducibleOptions 
 #    -- e.g., often the path to the 'inputs' folder will be set outside of project by user:
 # options(reproducible.inputPaths = "E:/Data/LandR_related/") # to re-use datasets across projects
 studyAreaLarge <- Cache(randomStudyArea, size = 1e7,
-                        cacheRepo = paths$cachePath) # cache this so it creates a random one only once on a machine
+                        cachePath = paths$cachePath) # cache this so it creates a random one only once on a machine
 
 # Pick the species you want to work with -- here we use the naming convention in "Boreal" column of LandR::sppEquivalencies_CA (default)
 speciesNameConvention <- "Boreal"
@@ -894,7 +836,6 @@ Note that because this is a data module (i.e., only attempts to prepare data for
 the simulation) we are not iterating it and so both the start and end times are
 set to `1` here.
 
-
 ``` r
 opts <- options(
   reproducible.destinationPath = paths$inputPath,
@@ -914,9 +855,60 @@ Here are some of outputs of *Biomass_speciesData* (dominant species) in a
 randomly generated study area within Canada.
 
 <div class="figure" style="text-align: center">
-<img src="figures/testRunFigure.png" alt="(ref:Biomass-speciesData) automatically generates a plot of species dominance and number of presences in the study area when `.plotInitialTime=1` is passed as an argument." width="70%" />
-<p class="caption">(\#fig:fig-Biomass-speciesDataOutPlots)(ref:Biomass-speciesData) automatically generates a plot of species dominance and number of presences in the study area when `.plotInitialTime=1` is passed as an argument.</p>
+
+<img src="figures/testRunFigure.png" alt="Biomass_speciesData automatically generates a plot of species dominance and number of presences in the study area when `.plotInitialTime=1` is passed as an argument." width="70%" />
+<p class="caption"><span id="fig:fig-Biomass-speciesDataOutPlots"></span>Figure 2: <em>Biomass_speciesData</em> automatically generates a plot of species dominance and number of presences in the study area when `.plotInitialTime=1` is passed as an argument.</p>
+
 </div>
 
-## References {#bsppdata-refs}
+## References
 
+<div id="refs" class="references csl-bib-body hanging-indent" entry-spacing="0">
+
+<div id="ref-BeaudoinEtAl2014" class="csl-entry">
+
+Beaudoin, A., Bernier, P.Y., Guindon, L., Villemaire, P., Guo, X.J., Stinson, G., *et al.* (2014). [Mapping attributes of Canada’s forests at moderate resolution through <span class="nocase">kNN</span> and MODIS imagery](https://doi.org/10.1139/cjfr-2013-0401). *Canadian Journal of Forest Research*, 44, 521–532.
+
+</div>
+
+<div id="ref-BeaudoinEtAl2017" class="csl-entry">
+
+Beaudoin, A., Bernier, P.Y., Villemaire, P., Guindon, L. & Guo, X.J. (2017). [Species composition, forest properties and land cover types across canada’s forests at 250m resolution for 2001 and 2011](https://doi.org/10.23687/EC9E2659-1C29-4DDB-87A2-6ACED147A990).
+
+</div>
+
+<div id="ref-Cosco2011" class="csl-entry">
+
+Cosco, J. (2011). *COMMON ATTRIBUTE SCHEMA (CAS) FOR FOREST INVENTORIES ACROSS CANADA*. BOREAL AVIAN MODELLING PROJECT, CANADIAN BEACONs PROJECT.
+
+</div>
+
+<div id="ref-Guindon2024" class="csl-entry">
+
+Guindon, L., Manka, F., Correia, D.L.P., Villemaire, P., Smiley, B., Bernier, P., *et al.* (2024). [A new approach for spatializing the Canadian National Forest Inventory (SCANFI) using Landsat dense time series](https://doi.org/10.1139/cjfr-2023-0118). *Canadian Journal of Forest Research*, 54, 793–815.
+
+</div>
+
+<div id="ref-Guindon2023" class="csl-entry">
+
+Guindon, L., Villemaire, P., Correia, D.L.P., Manka, F., Lacarte, S. & Smiley, B. (2023). [SCANFI: The Spatialized CAnadian National Forest Inventory data product](https://doi.org/10.23687/18E6A919-53FD-41CE-B4E2-44A9707C52DC).
+
+</div>
+
+<div id="ref-Hermosilla2024" class="csl-entry">
+
+Hermosilla, T., Wulder, M.A., White, J.C., Coops, N.C., Bater, C.W. & Hobart, G.W. (2024). [Characterizing long-term tree species dynamics in Canada’s forested ecosystems using annual time series remote sensing data](https://doi.org/10.1016/j.foreco.2024.122313). *Forest Ecology and Management*, 572, 122313.
+
+</div>
+
+<div id="ref-Pickell2016" class="csl-entry">
+
+Pickell, P.D. & Coops, N.C. (2016). *Development of historical forest attribute layers using Landsat time series and <span class="nocase">kNN</span> imputation for the western Canadian boreal forest*. University of British Columbia.
+
+</div>
+
+</div>
+
+[^1]: Raw data layers downloaded by the module are saved in
+    `dataPath(sim)`, which can be controlled via
+    `options(reproducible.destinationPath = ...)`.
