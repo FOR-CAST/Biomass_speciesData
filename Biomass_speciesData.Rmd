@@ -415,53 +415,31 @@ SpaDES.core::moduleEventFigures(ef, figDir = "figures", level = 4)
 This module can be run stand-alone, but it only compiles species (ref:percent)
 cover data into layers used by other modules.
 
-### Load `SpaDES` and other packages.
+### Load packages {#bsppdata-example-libs}
 
-### Set up R libraries {#bsppdata-example-libs}
+This example installs no packages: the module's packages must already be installed,
+e.g. by `renv::restore()` in the project that uses this module.
+`spades.useRequire = FALSE` stops `simInit()` from installing any that are missing.
 
-```{r load-Rlibs-Biomass-speciesData, eval=FALSE}
-options(repos = c(CRAN = "https://cloud.r-project.org"))
-tempDir <- tempdir()
+```{r load-Rlibs-Biomass-speciesData, eval = FALSE}
+library(reproducible)
+library(SpaDES.core)
+library(SpaDES.tools)
+library(LandR)
 
-pkgPath <- file.path(tempDir, "packages", version$platform,
-                     paste0(version$major, ".", strsplit(version$minor, "[.]")[[1]][1]))
-dir.create(pkgPath, recursive = TRUE)
-.libPaths(pkgPath, include.site = FALSE)
-
-if (!require(Require, lib.loc = pkgPath)) {
-  remotes::install_github(
-    paste0("PredictiveEcology/",
-           "Require@5c44205bf407f613f53546be652a438ef1248147"),
-    upgrade = FALSE, force = TRUE)
-  library(Require, lib.loc = pkgPath)
-}
-
-setLinuxBinaryRepo()
+options(spades.useRequire = FALSE)
 ```
 
-### Get the module and module dependencies {#bsppdata-example-pkg-mods}
+### Set paths {#bsppdata-example-paths}
+
+`modulePath` is the directory that contains this module's folder.
 
 ```{r module usage example setup-Biomass-speciesData, eval = FALSE}
-Require(paste0("PredictiveEcology/",
-               "SpaDES.project@6d7de6ee12fc967c7c60de44f1aa3b04e6eeb5db"), 
-        require = FALSE, upgrade = FALSE, standAlone = TRUE)
-
-paths <- list(inputPath = normPath(file.path(tempDir, "inputs")), 
-              cachePath = normPath(file.path(tempDir, "cache")), 
-              modulePath = normPath(file.path(tempDir, "modules")), 
+tempDir <- tempdir()
+paths <- list(inputPath = normPath(file.path(tempDir, "inputs")),
+              cachePath = normPath(file.path(tempDir, "cache")),
+              modulePath = normPath("modules"),
               outputPath = normPath(file.path(tempDir, "outputs")))
-
-SpaDES.project::getModule(modulePath = paths$modulePath,
-                          c("PredictiveEcology/Biomass_speciesData@master"),
-                          overwrite = TRUE)
-
-## make sure all necessary packages are installed:
-outs <- SpaDES.project::packagesInModules(modulePath = paths$modulePath)
-Require(c(unname(unlist(outs)), "SpaDES"),
-        require = FALSE, standAlone = TRUE)
-
-## load necessary packages
-Require(c("SpaDES", "LandR", "reproducible"), upgrade = FALSE, install = FALSE)
 ```
 
 ### Setup simulation
@@ -480,7 +458,7 @@ function to activate plotting.
 #    -- e.g., often the path to the 'inputs' folder will be set outside of project by user:
 # options(reproducible.inputPaths = "E:/Data/LandR_related/") # to re-use datasets across projects
 studyAreaLarge <- Cache(randomStudyArea, size = 1e7,
-                        cacheRepo = paths$cachePath) # cache this so it creates a random one only once on a machine
+                        cachePath = paths$cachePath) # cache this so it creates a random one only once on a machine
 
 # Pick the species you want to work with -- here we use the naming convention in "Boreal" column of LandR::sppEquivalencies_CA (default)
 speciesNameConvention <- "Boreal"
